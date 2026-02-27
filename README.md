@@ -1,16 +1,47 @@
-# React + Vite
+# Raaja AI - Voice Studio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A premium, unified AI audio intelligence platform designed for seamless transcription, translation, and dubbing.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Professional Voice Studio**: A modern, dark-themed dashboard built for high-performance audio processing.
+- **AI Transcription**: High-accuracy speech-to-text integration via ElevenLabs Scribe.
+- **AI Dubbing**: Seamlessly translate audio content while preserving the original speaker's voice characteristics.
+- **Neural Translation**: Fast and accurate translation across 8+ languages including Tamil, Hindi, French, and Japanese.
+- **Mic Fallback**: Built-in browser speech recognition to ensure continuity even when API permissions are limited.
 
-## React Compiler
+## 🛠️ Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend**: React.js + Vite
+- **AI Engine**: ElevenLabs API (STT & Dubbing)
+- **Translation**: Google Neural Machine Translation
+- **Styling**: Modern CSS with Glassmorphism and Fluid Animations
 
-## Expanding the ESLint configuration
+## 🚦 Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/raajamech/BNG-Project1.git
+   cd BNG-Project1
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Run the development server**
+   ```bash
+   npm run dev
+   ```
+
+4. **Access the platform**
+   Open `http://localhost:5173` and log in with your ElevenLabs API Key.
+
+## ⚠️ Configuration Note
+
+Ensure your ElevenLabs API key has the **'Scribe' (Speech-to-Text)** permission enabled for automatic transcription. If transcription is locked, use the integrated **Mic Fallback** tool to dictate or paste text manually.
+
+---
+
+Built with ❤️ for Black n Green.
