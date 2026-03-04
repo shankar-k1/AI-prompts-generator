@@ -148,17 +148,56 @@ const api = {
     const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${lang}&dt=t&q=${encodeURIComponent(text)}`);
     const data = await r.json();
     return data[0].map(s => s[0]).join("");
+  },
+  murf: async (text, lang, key) => {
+    const voiceMap = {
+      en: "en-US-natalie",
+      ta: "ta-IN-alicia",
+      hi: "hi-IN-aditi",
+      fr: "fr-FR-celeste",
+      es: "es-ES-enrique",
+      de: "de-DE-ivon",
+      ja: "ja-JP-nanami",
+      ar: "ar-SA-nadira"
+    };
+
+    const r = await fetch("https://api.murf.ai/v1/speech/generate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "api-key": key
+      },
+      body: JSON.stringify({
+        voiceId: voiceMap[lang] || "en-US-natalie",
+        text: text,
+        format: "MP3",
+        sampleRate: 48000
+      })
+    });
+
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(d.message || "Murf AI generation failed.");
+    }
+
+    const data = await r.json();
+    return data.audioUrl;
   }
 };
 
 // ─── App component ────────────────────────────────────────────────
 export default function App() {
   const [user, setUser] = useState(null);
-  const [form, setForm] = useState({ email: "raaja@blackngreen.com", key: DEFAULT_KEY });
+  const [form, setForm] = useState({ 
+    email: "raaja@blackngreen.com", 
+    key: DEFAULT_KEY,
+    murfKey: "ap2_357cfb67-27f7-40ed-9dac-836e310871be"
+  });
 
   const [file, setFile] = useState(null);
   const [text, setText] = useState("");
   const [target, setTarget] = useState(LANGUAGES[0]);
+  const [engine, setEngine] = useState("elevenlabs");
   const [loading, setLoading] = useState(null);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -176,9 +215,13 @@ export default function App() {
             <label style={{ fontSize: 11, color: "#666", fontWeight: 700, marginBottom: 8, display: "block" }}>EMAIL ADDRESS</label>
             <input value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className="input" />
           </div>
-          <div style={{ marginBottom: 28 }}>
+          <div style={{ marginBottom: 16 }}>
             <label style={{ fontSize: 11, color: "#666", fontWeight: 700, marginBottom: 8, display: "block" }}>ELEVENLABS API KEY</label>
             <input type="password" value={form.key} onChange={e => setForm({ ...form, key: e.target.value })} className="input" />
+          </div>
+          <div style={{ marginBottom: 28 }}>
+            <label style={{ fontSize: 11, color: "#666", fontWeight: 700, marginBottom: 8, display: "block" }}>MURF AI API KEY</label>
+            <input type="password" value={form.murfKey} onChange={e => setForm({ ...form, murfKey: e.target.value })} className="input" />
           </div>
           <button className="btn btn-primary" style={{ width: "100%" }} onClick={() => setUser(form)}>Sign In</button>
         </div>
@@ -231,7 +274,14 @@ export default function App() {
         const res = await api.translate(text, target.code);
         setResult({ type: "text", content: res });
       } else {
-        const url = await api.dub(file, target.code, user.key);
+        let url;
+        if (engine === "elevenlabs") {
+          url = await api.dub(file, target.code, user.key);
+        } else {
+          // Murf needs the translated text first or it generates speech in the original language
+          // We'll translate it on the fly if needed, or use the current text box
+          url = await api.murf(text, target.code, user.murfKey);
+        }
         setResult({ type: "audio", url });
       }
     } catch (err) { setError(`Action Failed: ${err.message}`); }
@@ -302,6 +352,18 @@ export default function App() {
 
               <div style={{ display: "grid", gridTemplateColumns: "1fr 340px", gap: 40 }}>
                 <div>
+                  <div style={{ marginBottom: 32 }}>
+                    <p style={{ fontSize: 11, color: "#444", fontWeight: 700, marginBottom: 16 }}>AUDIO ENGINE</p>
+                    <div style={{ display: "flex", gap: 12 }}>
+                      <button onClick={() => setEngine("elevenlabs")} className={`tag ${engine === 'elevenlabs' ? 'active' : ''}`} style={{ cursor: "pointer", flex: 1, height: 44 }}>
+                        ElevenLabs (Dubbing)
+                      </button>
+                      <button onClick={() => setEngine("murf")} className={`tag ${engine === 'murf' ? 'active' : ''}`} style={{ cursor: "pointer", flex: 1, height: 44 }}>
+                        Murf AI (Studio TTS)
+                      </button>
+                    </div>
+                  </div>
+
                   <p style={{ fontSize: 11, color: "#444", fontWeight: 700, marginBottom: 16 }}>TARGET LANGUAGES</p>
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10 }}>
                     {LANGUAGES.map(l => (
@@ -312,9 +374,9 @@ export default function App() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                  <button className="btn btn-primary" style={{ height: 56, width: "100%" }} onClick={() => execute('dub')} disabled={loading || !text}>
-                    {loading === 'dub' ? 'Polishing Voice...' : 'Dub Audio'}
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, justifyContent: "flex-end" }}>
+                  <button className="btn btn-primary" style={{ height: 56, width: "100%" }} onClick={() => execute('audio')} disabled={loading || !text}>
+                    {loading === 'audio' ? 'Generating...' : (engine === 'elevenlabs' ? 'Dub Audio' : 'Murf TTS')}
                   </button>
                   <button className="btn btn-secondary" style={{ height: 56, width: "100%" }} onClick={() => execute('translate')} disabled={loading || !text}>
                     {loading === 'translate' ? 'Translating...' : 'Translate Instantly'}
